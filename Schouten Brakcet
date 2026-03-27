@@ -1,0 +1,148 @@
+import sympy as sp
+import itertools
+from sympy import symbols
+
+p = symbols('p_0, p_1, p_2')
+t = symbols('t_0, t_1, t_2')
+
+p0, p1, p2 = p
+t0, t1, t2 = t
+
+x = (t0, p0, t1, p1, t2, p2)
+
+
+a=sp.Function('a')(*x)
+b=sp.Function('b')(*x)
+c=sp.Function('c')(*x)
+e=sp.Function('e')(*x)
+d=sp.Function('d')(*x)
+g=sp.Function('g')(*x)
+
+# P=sympy.Matrix([
+#     [0, -1, -a*x1*x3, a*x1*x2, -b*x1*x5, b*x1*x4],
+#     [1, 0, a*x0*x3, -a*x0*x2, b*x0*x5, -b*x0*x4],
+#     [a*x1*x3, -a*x0*x3, 0, -1, -c*x3*x5, c*x3*x4],
+#     [-a*x1*x2, a*x0*x2, 1, 0, c*x2*x5, -c*x2*x4],
+#     [b*x1*x5, -b*x0*x5, c*x3*x5, -c*x2*x5, 0, -1],
+#     [-b*x1*x4, b*x0*x4, -c*x3*x4, c*x2*x4, 1, 0]
+# ])
+
+#P = sp.Matrix([
+ #   [0, 0, -a, 0, c, 0],
+  #  [0, 0, 0, -e * p0 * p1 * p2, 0, g * p1 * p0 * p2],
+   # [a, 0, 0, 0, -b, 0],
+   # [0, e * p0 *p1 * p2, 0, 0, 0, -d * p1 * p2 * p0],
+   # [-c, 0, b, 0, 0, 0],
+    #[0, -g * p0 * p2 * p1, 0, d * p1 * p2 * p0, 0, 0]
+#])
+P = sp.Matrix([
+    [0, 0, -a, 0, c, 0],
+    [0, 0, 0, -e * p0 * p1 , 0, g * p0 * p2],
+    [a, 0, 0, 0, -b, 0],
+    [0, e * p0 *p1 , 0, 0, 0, -d * p1 * p2 ],
+    [-c, 0, b, 0, 0, 0],
+    [0, -g * p0 * p2 , 0, d * p1 * p2 , 0, 0]
+])
+#P = sp.Matrix([
+ #   [0, 0, 0, 0, 0, 0],
+  #  [0, 0, 0, -e * p0 * p1 * p2, 0, g * p1 * p0 * p2],
+   # [0, 0, 0, 0, 0, 0],
+    #[0, e * p0 *p1 * p2, 0, 0, 0, -d * p1 * p2 * p0],
+    #[0, 0, 0, 0, 0, 0],
+    #[0, -g * p0 * p2 * p1, 0, d * p1 * p2 * p0, 0, 0]
+#])
+E = sp.Matrix([])
+
+def f(i, j, k):
+    return sum(
+        P[i,l]*P[j,k].diff(x[l])
+        + P[j,l]*P[k,i].diff(x[l])
+        + P[k,l]*P[i,j].diff(x[l]) for l in range(6))
+
+for i, j, k in itertools.product(range(6), repeat=3):
+    expr = f(i,j,k).simplify().subs({
+        # p0 * a.diff(p0): -a,
+        # p1 * a.diff(p1): -a,
+        # a.diff(p2): 0,
+
+        # b.diff(p0): 0,
+        # p1 * b.diff(p1): -b,
+        # p2 * b.diff(p2): -b,
+
+        # p0 * c.diff(p0): -c,
+        # c.diff(p1): 0,
+        # p2 * c.diff(p2): -c,
+         a.diff(t0): 0,
+         a.diff(t1): 0,
+         a.diff(t2): 0,
+        #a.diff(p0): 0,
+        #a.diff(p1): 0,
+        #a.diff(p2): 0,
+        b.diff(p0): 0,
+        b.diff(p1): 0,
+        b.diff(p2): 0,
+        c.diff(p0): 0,
+        c.diff(p1): 0,
+        c.diff(p2): 0,
+
+         b.diff(t0): 0,
+         b.diff(t1): 0,
+         b.diff(t2): 0,
+
+         c.diff(t0): 0,
+         c.diff(t1): 0,
+         c.diff(t2): 0,
+
+         e.diff(t0): 0,
+          e.diff(t1): 0,
+         e.diff(p0): 0,
+         e.diff(p1): 0,
+        # # # e.diff(p2): 0,
+          e.diff(t2): 0,
+
+
+          d.diff(t1): 0,
+          d.diff(t2): 0,
+        # # d.diff(p0): 0,
+         d.diff(p1): 0,
+         d.diff(p2): 0,
+          d.diff(t0): 0,
+
+
+          g.diff(t0): 0,
+          g.diff(t2): 0,
+        # # g.diff(p1): 0,
+         g.diff(p2): 0,
+         g.diff(p0): 0,
+          g.diff(t1): 0,
+
+
+
+    })
+    if expr:
+        print(i, j, k)
+        display(expr)
+
+conds = {
+    x0 * a.diff(x1): x1 * a.diff(x0),
+    x2 * a.diff(x3): x3 * a.diff(x2),
+
+    x0 * b.diff(x1): x1 * b.diff(x0),
+    x4 * b.diff(x5): x5 * b.diff(x4),
+
+    x2 * c.diff(x3): x3 * c.diff(x2),
+    x4 * c.diff(x5): x5 * c.diff(x4),
+}
+
+inputs = []
+
+for i in range(6):
+    for j in range(6):
+        for k in range(6):
+            if i !=j and j != k and k!= i:
+                expr = K(i, j, k).simplify().subs(conds)
+
+                if expr:
+                    inputs.append((i, j, k, expr))
+                    print(i, j, k)
+                    display(expr)
